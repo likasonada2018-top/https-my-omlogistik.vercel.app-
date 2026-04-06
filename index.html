@@ -1,0 +1,1053 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>OMLOGISTIK - Admin Central</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Google Maps API -->
+    <script
+      src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCAXxHKtAylrY__mYPJzU2HyDWwq9ZiFRg&libraries=places&callback=initMap"
+      async
+      defer
+    ></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        background: #f5f7fb;
+        color: #1a1a2e;
+        line-height: 1.5;
+      }
+      .app-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 1rem;
+      }
+      .header {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        color: white;
+        padding: 1rem;
+        border-radius: 16px;
+        margin-bottom: 1.5rem;
+      }
+      .header-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 0.75rem;
+      }
+      .header-title h1 {
+        font-size: 1.25rem;
+      }
+      .badge {
+        background: #3b82f6;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.7rem;
+      }
+      .nav-links {
+        display: flex;
+        gap: 1rem;
+        margin-top: 0.5rem;
+        flex-wrap: wrap;
+      }
+      .nav-links a {
+        color: white;
+        text-decoration: none;
+        font-size: 0.85rem;
+        padding: 0.25rem 0.75rem;
+        border-radius: 8px;
+        background: #334155;
+      }
+      .nav-links a.active {
+        background: #3b82f6;
+      }
+      .tenant-selector {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        margin-top: 0.5rem;
+      }
+      .tenant-selector label {
+        font-size: 0.85rem;
+        opacity: 0.8;
+      }
+      .tenant-select {
+        background: #334155;
+        color: white;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 10px;
+        font-size: 0.85rem;
+        flex: 1;
+        min-width: 180px;
+      }
+      .card {
+        background: white;
+        border-radius: 20px;
+        padding: 1.25rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      }
+      .card h2 {
+        font-size: 1.1rem;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .card h3 {
+        font-size: 0.9rem;
+        margin: 1rem 0 0.75rem;
+        color: #475569;
+      }
+      .form-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+      .form-row {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        margin-bottom: 0.75rem;
+      }
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+      .form-group label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #475569;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .form-group input,
+      .form-group select,
+      .form-group textarea {
+        padding: 0.7rem 0.75rem;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        font-family: inherit;
+      }
+      .sbu-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin: 0.5rem 0;
+      }
+      .sbu-checkbox {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: #f1f5f9;
+        padding: 0.5rem 1rem;
+        border-radius: 40px;
+        cursor: pointer;
+      }
+      .wo-item {
+        background: #f8fafc;
+        border-radius: 16px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        border: 1px solid #e2e8f0;
+      }
+      .item-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.75rem;
+        font-weight: 600;
+      }
+      .btn-primary {
+        background: #3b82f6;
+        color: white;
+        border: none;
+        padding: 0.75rem 1.25rem;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        width: 100%;
+        margin-top: 1rem;
+      }
+      .btn-secondary {
+        background: #e2e8f0;
+        color: #1e293b;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 10px;
+        font-size: 0.8rem;
+        cursor: pointer;
+      }
+      .btn-icon {
+        background: none;
+        border: none;
+        font-size: 1.2rem;
+        cursor: pointer;
+        padding: 0.25rem 0.5rem;
+      }
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        justify-content: center;
+        align-items: center;
+      }
+      .modal-content {
+        background: white;
+        border-radius: 24px;
+        padding: 1.5rem;
+        max-width: 600px;
+        width: 90%;
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+      .modal-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+      }
+      .wo-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        max-height: 500px;
+        overflow-y: auto;
+      }
+      .wo-card {
+        background: #f8fafc;
+        border-radius: 12px;
+        padding: 0.75rem;
+        border-left: 4px solid #3b82f6;
+        margin-bottom: 0.5rem;
+        cursor: pointer;
+      }
+      .status-badge {
+        display: inline-block;
+        padding: 0.2rem 0.5rem;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 600;
+      }
+      .status-draft {
+        background: #fef3c7;
+        color: #92400e;
+      }
+      .empty-state {
+        text-align: center;
+        color: #94a3b8;
+        padding: 2rem;
+      }
+      .price-auto {
+        font-size: 0.7rem;
+        color: #22c55e;
+        margin-top: 0.25rem;
+      }
+      .map-container {
+        width: 100%;
+        height: 250px;
+        margin-top: 0.5rem;
+        border-radius: 12px;
+        border: 1px solid #cbd5e1;
+      }
+      .location-preview {
+        background: #f1f5f9;
+        padding: 0.5rem;
+        border-radius: 8px;
+        font-size: 0.7rem;
+        margin-top: 0.5rem;
+      }
+      @media (min-width: 768px) {
+        .form-grid {
+          display: grid;
+          grid-template-columns: repeat(2, 1fr);
+          gap: 1rem;
+        }
+        .main-grid {
+          display: grid;
+          grid-template-columns: repeat(2, 1fr);
+          gap: 1.5rem;
+        }
+        .form-row {
+          display: grid;
+          grid-template-columns: repeat(2, 1fr);
+          gap: 0.75rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-container">
+      <div class="header">
+        <div class="header-title">
+          <h1>🏢 OMLOGISTIK - Admin Central</h1>
+          <span class="badge">Multi-Tenant SaaS</span>
+        </div>
+        <div class="nav-links">
+          <a href="index.html" class="active">📝 Work Order</a>
+          <a href="work-orders.html">📋 Monitoring</a>
+          <a href="sbu-trucking.html">🚛 SBU Trucking</a>
+        </div>
+        <div class="tenant-selector">
+          <label>Tenant:</label>
+          <select id="tenantSelect" class="tenant-select">
+            <option value="">Memuat data...</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="main-grid">
+        <div class="card">
+          <h2>📋 Work Order Baru</h2>
+          <form id="woForm">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Customer *</label>
+                <div style="display: flex; gap: 0.5rem">
+                  <select id="customerSelect" style="flex: 1" required>
+                    <option value="">Pilih Customer...</option>
+                  </select>
+                  <button
+                    type="button"
+                    class="btn-icon"
+                    onclick="openCustomerModal()"
+                  >
+                    ➕
+                  </button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Tanggal Eksekusi *</label>
+                <input type="date" id="executionDate" required />
+              </div>
+              <div class="form-group">
+                <label>Catatan</label>
+                <textarea
+                  id="notes"
+                  rows="2"
+                  placeholder="Catatan internal..."
+                ></textarea>
+              </div>
+            </div>
+            <h3>Pilih SBU *</h3>
+            <div class="sbu-group" id="sbuGroup">
+              <label class="sbu-checkbox"
+                ><input type="checkbox" value="trucking" /> 🚛 Trucking</label
+              >
+              <label class="sbu-checkbox"
+                ><input type="checkbox" value="clearance" /> 📦 Clearance</label
+              >
+              <label class="sbu-checkbox"
+                ><input type="checkbox" value="warehouse" /> 🏭 Warehouse</label
+              >
+              <label class="sbu-checkbox"
+                ><input type="checkbox" value="forwarding" /> ✈️
+                Forwarding</label
+              >
+            </div>
+            <div id="woItemsContainer"></div>
+            <button
+              type="submit"
+              class="btn-primary"
+              id="submitBtn"
+              style="display: none"
+            >
+              Buat Work Order
+            </button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>📋 Work Order Terbaru</h2>
+          <div id="woList" class="wo-list">
+            <p class="empty-state">Pilih tenant terlebih dahulu</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Customer -->
+    <div id="customerModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>➕ Tambah Customer Baru</h3>
+          <button type="button" class="btn-icon" onclick="closeCustomerModal()">
+            ✕
+          </button>
+        </div>
+        <form id="customerForm">
+          <div class="form-group">
+            <label>Nama Customer *</label
+            ><input type="text" id="newCustomerName" required />
+          </div>
+          <div class="form-group">
+            <label>Email</label><input type="email" id="newCustomerEmail" />
+          </div>
+          <div class="form-group">
+            <label>No Telepon</label><input type="text" id="newCustomerPhone" />
+          </div>
+          <div class="form-group">
+            <label>Alamat</label
+            ><textarea id="newCustomerAddress" rows="2"></textarea>
+          </div>
+          <button type="submit" class="btn-primary">Simpan Customer</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal Lokasi Baru (Google Maps) -->
+    <div id="locationModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>📍 Tambah Lokasi Baru</h3>
+          <button type="button" class="btn-icon" onclick="closeLocationModal()">
+            ✕
+          </button>
+        </div>
+        <form id="locationForm">
+          <div class="form-group">
+            <label>Cari Lokasi</label>
+            <input
+              type="text"
+              id="locationSearch"
+              placeholder="Ketik nama jalan, kota, atau tempat..."
+            />
+          </div>
+          <div id="mapContainer" class="map-container"></div>
+          <div class="form-group">
+            <label>Nama Lokasi *</label>
+            <input
+              type="text"
+              id="newLocationName"
+              required
+              placeholder="Contoh: Gudang Pusat Jakarta"
+            />
+          </div>
+          <div class="form-group">
+            <label>Alamat Lengkap</label>
+            <textarea
+              id="newLocationAddress"
+              rows="2"
+              readonly
+              style="background: #f8fafc"
+            ></textarea>
+          </div>
+          <div class="form-group">
+            <label>Petunjuk Alamat (free text)</label>
+            <textarea
+              id="newLocationDirections"
+              rows="2"
+              placeholder="Contoh: Belakang pasar, dekat pom bensin, gang melati no 5..."
+            ></textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Kota</label>
+              <input
+                type="text"
+                id="newLocationCity"
+                readonly
+                style="background: #f8fafc"
+              />
+            </div>
+            <div class="form-group">
+              <label>Provinsi</label>
+              <input
+                type="text"
+                id="newLocationProvince"
+                readonly
+                style="background: #f8fafc"
+              />
+            </div>
+          </div>
+          <div class="location-preview" id="locationPreview">
+            Klik pada peta untuk menentukan titik lokasi
+          </div>
+          <button type="submit" class="btn-primary">Simpan Lokasi</button>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      const SB_URL = "https://htlhgwgptgtdbehhdlfe.supabase.co";
+      const SB_KEY =
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh0bGhnd2dwdGd0ZGJlaGhkbGZlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUxMzM0MjQsImV4cCI6MjA5MDcwOTQyNH0.IOfhN_OXpzawsNPpFjM4Xa392rpXRjkLnSOp8eLqcFU";
+      const sb = window.supabase.createClient(SB_URL, SB_KEY);
+
+      let currentTenantId = null;
+      let selectedSBUs = [];
+      let masterTrucks = [];
+      let masterLocations = [];
+
+      // Maps variables
+      let map, marker, geocoder, autocomplete;
+      let currentLat = -6.2088,
+        currentLng = 106.8456; // Default Jakarta
+
+      async function loadTenants() {
+        const { data, error } = await sb
+          .from("profil_perusahaan")
+          .select("id, nama");
+        const select = document.getElementById("tenantSelect");
+        if (error || !data || data.length === 0) {
+          select.innerHTML = '<option value="">Gagal load data</option>';
+          return;
+        }
+        select.innerHTML =
+          '<option value="">Pilih Perusahaan...</option>' +
+          data
+            .map((t) => `<option value="${t.id}">${t.nama}</option>`)
+            .join("");
+      }
+
+      async function loadCustomers() {
+        if (!currentTenantId) return;
+        const { data, error } = await sb
+          .from("master_kontak")
+          .select("id, nama")
+          .eq("perusahaan_id", currentTenantId)
+          .eq("tipe_kontak", "customer");
+        const select = document.getElementById("customerSelect");
+        if (error || !data || data.length === 0) {
+          select.innerHTML =
+            '<option value="">Belum ada customer. Klik +</option>';
+          return;
+        }
+        select.innerHTML =
+          '<option value="">Pilih Customer...</option>' +
+          data
+            .map((c) => `<option value="${c.id}">${c.nama}</option>`)
+            .join("");
+      }
+
+      async function loadMasterData() {
+        if (!currentTenantId) return;
+        const { data: trucks } = await sb
+          .from("master_type_truck")
+          .select("id, kode_truck, nama_truck")
+          .eq("perusahaan_id", currentTenantId);
+        masterTrucks = trucks || [];
+        const { data: locations } = await sb
+          .from("master_lokasi")
+          .select("id, nama_lokasi, kota, alamat")
+          .eq("perusahaan_id", currentTenantId);
+        masterLocations = locations || [];
+      }
+
+      async function getPriceFromMaster(truckId, originId, destinationId) {
+        if (!truckId || !originId || !destinationId) return null;
+        const { data } = await sb
+          .from("master_tarif")
+          .select("harga_flat")
+          .eq("perusahaan_id", currentTenantId)
+          .eq("sbu_module", "trucking")
+          .eq("type_truck_id", truckId)
+          .eq("origin_id", originId)
+          .eq("destination_id", destinationId)
+          .maybeSingle();
+        return data?.harga_flat || null;
+      }
+
+      // Customer Modal
+      function openCustomerModal() {
+        document.getElementById("customerModal").style.display = "flex";
+      }
+      function closeCustomerModal() {
+        document.getElementById("customerModal").style.display = "none";
+        document.getElementById("customerForm").reset();
+      }
+
+      document
+        .getElementById("customerForm")
+        ?.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if (!currentTenantId) {
+            alert("Pilih tenant dulu");
+            return;
+          }
+          const nama = document.getElementById("newCustomerName").value;
+          const email = document.getElementById("newCustomerEmail").value;
+          const no_telepon = document.getElementById("newCustomerPhone").value;
+          const alamat = document.getElementById("newCustomerAddress").value;
+          const { data, error } = await sb
+            .from("master_kontak")
+            .insert({
+              perusahaan_id: currentTenantId,
+              tipe_kontak: "customer",
+              nama,
+              email,
+              no_telepon,
+              alamat,
+            })
+            .select()
+            .single();
+          if (error) alert("Gagal: " + error.message);
+          else {
+            alert("Customer tersimpan!");
+            closeCustomerModal();
+            await loadCustomers();
+            document.getElementById("customerSelect").value = data.id;
+          }
+        });
+
+      // ========== GOOGLE MAPS FUNCTIONS ==========
+      function initMap() {
+        const mapContainer = document.getElementById("mapContainer");
+        if (!mapContainer) return;
+
+        map = new google.maps.Map(mapContainer, {
+          center: { lat: currentLat, lng: currentLng },
+          zoom: 13,
+          mapTypeId: google.maps.MapTypeId.ROADMAP,
+        });
+
+        marker = new google.maps.Marker({
+          map: map,
+          draggable: true,
+          position: { lat: currentLat, lng: currentLng },
+        });
+
+        geocoder = new google.maps.Geocoder();
+
+        // Search autocomplete
+        const searchInput = document.getElementById("locationSearch");
+        autocomplete = new google.maps.places.Autocomplete(searchInput);
+        autocomplete.bindTo("bounds", map);
+
+        autocomplete.addListener("place_changed", () => {
+          const place = autocomplete.getPlace();
+          if (!place.geometry) return;
+
+          map.setCenter(place.geometry.location);
+          map.setZoom(15);
+          marker.setPosition(place.geometry.location);
+          currentLat = place.geometry.location.lat();
+          currentLng = place.geometry.location.lng();
+
+          updateLocationFields(place);
+        });
+
+        // Click on map
+        map.addListener("click", (event) => {
+          const lat = event.latLng.lat();
+          const lng = event.latLng.lng();
+          marker.setPosition({ lat, lng });
+          currentLat = lat;
+          currentLng = lng;
+          reverseGeocode(lat, lng);
+        });
+
+        // Marker drag end
+        marker.addListener("dragend", (event) => {
+          currentLat = event.latLng.lat();
+          currentLng = event.latLng.lng();
+          reverseGeocode(currentLat, currentLng);
+        });
+      }
+
+      function reverseGeocode(lat, lng) {
+        geocoder.geocode({ location: { lat, lng } }, (results, status) => {
+          if (status === "OK" && results[0]) {
+            const place = results[0];
+            updateLocationFields(place);
+            document.getElementById("locationSearch").value =
+              place.formatted_address;
+          }
+        });
+      }
+
+      function updateLocationFields(place) {
+        let address = place.formatted_address || "";
+        let city = "",
+          province = "";
+
+        // Extract city and province from address components
+        if (place.address_components) {
+          for (const component of place.address_components) {
+            if (component.types.includes("administrative_area_level_2")) {
+              city = component.long_name;
+            }
+            if (component.types.includes("administrative_area_level_1")) {
+              province = component.long_name;
+            }
+          }
+        }
+
+        document.getElementById("newLocationAddress").value = address;
+        document.getElementById("newLocationCity").value = city;
+        document.getElementById("newLocationProvince").value = province;
+        document.getElementById("locationPreview").innerHTML =
+          `📍 Koordinat: ${currentLat.toFixed(6)}, ${currentLng.toFixed(6)}`;
+      }
+
+      function openLocationModal(targetType, targetId) {
+        // Reset form
+        document.getElementById("locationForm").reset();
+        document.getElementById("newLocationAddress").value = "";
+        document.getElementById("newLocationCity").value = "";
+        document.getElementById("newLocationProvince").value = "";
+        document.getElementById("newLocationDirections").value = "";
+        document.getElementById("locationSearch").value = "";
+        document.getElementById("locationPreview").innerHTML =
+          "Klik pada peta untuk menentukan titik lokasi";
+
+        // Reset map to default
+        currentLat = -6.2088;
+        currentLng = 106.8456;
+        if (map) {
+          map.setCenter({ lat: currentLat, lng: currentLng });
+          map.setZoom(13);
+          marker.setPosition({ lat: currentLat, lng: currentLng });
+        }
+
+        // Store target info
+        window.currentLocationTarget = { type: targetType, id: targetId };
+        document.getElementById("locationModal").style.display = "flex";
+
+        // Initialize map if not already
+        if (typeof google !== "undefined" && !map) {
+          setTimeout(initMap, 100);
+        } else if (map) {
+          google.maps.event.trigger(map, "resize");
+          map.setCenter({ lat: currentLat, lng: currentLng });
+        }
+      }
+
+      function closeLocationModal() {
+        document.getElementById("locationModal").style.display = "none";
+      }
+
+      document
+        .getElementById("locationForm")
+        ?.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if (!currentTenantId) {
+            alert("Pilih tenant dulu");
+            return;
+          }
+
+          const namaLokasi = document.getElementById("newLocationName").value;
+          const alamat = document.getElementById("newLocationAddress").value;
+          const petunjuk = document.getElementById(
+            "newLocationDirections",
+          ).value;
+          const kota = document.getElementById("newLocationCity").value;
+          const provinsi = document.getElementById("newLocationProvince").value;
+
+          if (!namaLokasi) {
+            alert("Nama lokasi wajib diisi!");
+            return;
+          }
+
+          const { data, error } = await sb
+            .from("master_lokasi")
+            .insert({
+              perusahaan_id: currentTenantId,
+              nama_lokasi: namaLokasi,
+              alamat: alamat,
+              petunjuk_alamat: petunjuk,
+              kota: kota,
+              provinsi: provinsi,
+              latitude: currentLat,
+              longitude: currentLng,
+            })
+            .select()
+            .single();
+
+          if (error) {
+            alert("Gagal simpan lokasi: " + error.message);
+          } else {
+            alert("Lokasi berhasil ditambahkan!");
+            closeLocationModal();
+            await loadMasterData();
+
+            // Refresh dropdowns in current form
+            refreshLocationDropdowns();
+          }
+        });
+
+      function refreshLocationDropdowns() {
+        // Refresh all origin and destination dropdowns
+        document.querySelectorAll(".origin, .destination").forEach((select) => {
+          const currentValue = select.value;
+          select.innerHTML =
+            '<option value="">Pilih Lokasi...</option>' +
+            masterLocations
+              .map(
+                (l) =>
+                  `<option value="${l.id}" ${l.id === currentValue ? "selected" : ""}>${l.nama_lokasi} - ${l.kota || ""}</option>`,
+              )
+              .join("");
+        });
+      }
+
+      // SBU Checkbox Handler
+      function setupSBUCheckboxes() {
+        const checkboxes = document.querySelectorAll("#sbuGroup input");
+        checkboxes.forEach((cb) => {
+          cb.addEventListener("change", () => {
+            selectedSBUs = Array.from(checkboxes)
+              .filter((c) => c.checked)
+              .map((c) => c.value);
+            generateWOItemsForms();
+            document.getElementById("submitBtn").style.display =
+              selectedSBUs.length > 0 ? "block" : "none";
+          });
+        });
+      }
+
+      async function generateWOItemsForms() {
+        const container = document.getElementById("woItemsContainer");
+        if (selectedSBUs.length === 0) {
+          container.innerHTML =
+            '<p style="color:#94a3b8; text-align:center; padding:1rem;">Pilih SBU terlebih dahulu</p>';
+          return;
+        }
+        await loadMasterData();
+        let html = "<h3>Detail Work Order Items</h3>";
+        for (const sbu of selectedSBUs) {
+          if (sbu === "trucking") {
+            html += `<div class="wo-item" data-sbu="${sbu}">
+                        <div class="item-header"><span>🚛 Trucking</span></div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Type Truk *</label>
+                                <select class="truckType" data-sbu="${sbu}" required>
+                                    <option value="">Pilih Type Truk...</option>
+                                    ${masterTrucks.map((t) => `<option value="${t.id}">${t.kode_truck} - ${t.nama_truck}</option>`).join("")}
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Jenis Barang *</label>
+                                <input type="text" class="jenisBarang" placeholder="Contoh: Elektronik, Makanan, General Cargo">
+                            </div>
+                            <div class="form-group">
+                                <label>Origin *</label>
+                                <div style="display: flex; gap: 0.5rem;">
+                                    <select class="origin" data-sbu="${sbu}" required style="flex:1;">
+                                        <option value="">Pilih Origin...</option>
+                                        ${masterLocations.map((l) => `<option value="${l.id}">${l.nama_lokasi} - ${l.kota || ""}</option>`).join("")}
+                                    </select>
+                                    <button type="button" class="btn-icon" onclick="openLocationModal('origin', '${sbu}')" title="Tambah Lokasi Baru">➕</button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Destination *</label>
+                                <div style="display: flex; gap: 0.5rem;">
+                                    <select class="destination" data-sbu="${sbu}" required style="flex:1;">
+                                        <option value="">Pilih Destination...</option>
+                                        ${masterLocations.map((l) => `<option value="${l.id}">${l.nama_lokasi} - ${l.kota || ""}</option>`).join("")}
+                                    </select>
+                                    <button type="button" class="btn-icon" onclick="openLocationModal('destination', '${sbu}')" title="Tambah Lokasi Baru">➕</button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Quantity *</label>
+                                <input type="number" class="qty" required min="1" value="1">
+                            </div>
+                            <div class="form-group">
+                                <label>Harga Deal (Rp)</label>
+                                <input type="number" class="priceDeal" placeholder="Otomatis jika ada">
+                                <span class="price-auto" id="price-info-${sbu}"></span>
+                            </div>
+                        </div>
+                    </div>`;
+          } else {
+            html += `<div class="wo-item" data-sbu="${sbu}"><div class="item-header"><span>${sbu === "clearance" ? "📦 Clearance" : sbu === "warehouse" ? "🏭 Warehouse" : "✈️ Forwarding"}</span></div><div class="form-row"><div class="form-group"><label>Deskripsi</label><input type="text" class="serviceDesc" placeholder="Deskripsi layanan"></div><div class="form-group"><label>Quantity</label><input type="number" class="qty" min="1" value="1"></div><div class="form-group"><label>Harga</label><input type="number" class="priceDeal" placeholder="Harga"></div></div></div>`;
+          }
+        }
+        container.innerHTML = html;
+        for (const sbu of selectedSBUs) {
+          if (sbu === "trucking") {
+            const truckSelect = document.querySelector(`.truckType`);
+            const originSelect = document.querySelector(`.origin`);
+            const destSelect = document.querySelector(`.destination`);
+            const priceInput = document.querySelector(`.priceDeal`);
+            const priceInfo = document.getElementById(`price-info-${sbu}`);
+            const autoFill = async () => {
+              const price = await getPriceFromMaster(
+                truckSelect?.value,
+                originSelect?.value,
+                destSelect?.value,
+              );
+              if (price) {
+                priceInput.value = price;
+                priceInfo.innerHTML = "✅ Auto dari master";
+              } else {
+                priceInput.value = "";
+                priceInfo.innerHTML = "⚠️ Isi manual";
+              }
+            };
+            if (truckSelect) truckSelect.addEventListener("change", autoFill);
+            if (originSelect) originSelect.addEventListener("change", autoFill);
+            if (destSelect) destSelect.addEventListener("change", autoFill);
+          }
+        }
+      }
+
+      document
+        .getElementById("woForm")
+        ?.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if (!currentTenantId) {
+            alert("Pilih tenant dulu");
+            return;
+          }
+          const customerId = document.getElementById("customerSelect").value;
+          if (!customerId) {
+            alert("Pilih customer");
+            return;
+          }
+          const executionDate = document.getElementById("executionDate").value;
+          const notes = document.getElementById("notes").value;
+          const customerName =
+            document.getElementById("customerSelect").selectedOptions[0]
+              ?.text || "";
+          const items = [];
+          document.querySelectorAll(".wo-item").forEach((itemEl) => {
+            const sbu = itemEl.dataset.sbu;
+            if (sbu === "trucking") {
+              items.push({
+                sbu_module: sbu,
+                type_truck_id: itemEl.querySelector(".truckType")?.value,
+                jenis_barang: itemEl.querySelector(".jenisBarang")?.value,
+                origin_id: itemEl.querySelector(".origin")?.value,
+                destination_id: itemEl.querySelector(".destination")?.value,
+                origin:
+                  itemEl.querySelector(".origin")?.selectedOptions[0]?.text,
+                destination:
+                  itemEl.querySelector(".destination")?.selectedOptions[0]
+                    ?.text,
+                qty: parseInt(itemEl.querySelector(".qty")?.value) || 1,
+                price_deal:
+                  parseInt(itemEl.querySelector(".priceDeal")?.value) || 0,
+              });
+            } else {
+              items.push({
+                sbu_module: sbu,
+                vendor_name: itemEl.querySelector(".serviceDesc")?.value,
+                qty: parseInt(itemEl.querySelector(".qty")?.value) || 1,
+                price_deal:
+                  parseInt(itemEl.querySelector(".priceDeal")?.value) || 0,
+              });
+            }
+          });
+          const { data: wo, error: woError } = await sb
+            .from("work_orders")
+            .insert({
+              perusahaan_id: currentTenantId,
+              customer_name: customerName,
+              execution_date: executionDate,
+              notes: notes,
+              status: "draft",
+              selected_sbus: selectedSBUs,
+            })
+            .select()
+            .single();
+          if (woError) {
+            alert("Gagal: " + woError.message);
+            return;
+          }
+          for (const item of items) {
+            await sb.from("work_order_items").insert({
+              work_order_id: wo.id,
+              sbu_module: item.sbu_module,
+              type_truck_id: item.type_truck_id,
+              jenis_barang: item.jenis_barang,
+              origin: item.origin,
+              destination: item.destination,
+              origin_id: item.origin_id,
+              destination_id: item.destination_id,
+              qty: item.qty,
+              price_deal: item.price_deal,
+              revenue: item.qty * item.price_deal,
+            });
+          }
+          alert("Work Order berhasil!");
+          document.getElementById("woForm").reset();
+          document.getElementById("woItemsContainer").innerHTML = "";
+          document.getElementById("submitBtn").style.display = "none";
+          document.getElementById("executionDate").value = new Date()
+            .toISOString()
+            .split("T")[0];
+          document
+            .querySelectorAll("#sbuGroup input")
+            .forEach((cb) => (cb.checked = false));
+          selectedSBUs = [];
+          loadRecentWorkOrders();
+        });
+
+      async function loadRecentWorkOrders() {
+        if (!currentTenantId) {
+          document.getElementById("woList").innerHTML =
+            '<p class="empty-state">Pilih tenant dulu</p>';
+          return;
+        }
+        const { data } = await sb
+          .from("work_orders")
+          .select("*, work_order_items(count)")
+          .eq("perusahaan_id", currentTenantId)
+          .order("created_at", { ascending: false })
+          .limit(10);
+        const container = document.getElementById("woList");
+        if (!data || data.length === 0) {
+          container.innerHTML =
+            '<p class="empty-state">Belum ada work order</p>';
+          return;
+        }
+        container.innerHTML = data
+          .map(
+            (wo) =>
+              `<div class="wo-card" onclick="alert('WO-${wo.id.slice(0, 8)}: ${wo.customer_name}')"><strong>WO-${wo.id.slice(0, 8)}</strong> | ${wo.customer_name}<br><small>📅 ${wo.execution_date} | ${wo.status}</small></div>`,
+          )
+          .join("");
+      }
+
+      document
+        .getElementById("tenantSelect")
+        ?.addEventListener("change", async (e) => {
+          currentTenantId = e.target.value;
+          if (currentTenantId) {
+            await loadCustomers();
+            await loadMasterData();
+            loadRecentWorkOrders();
+          }
+        });
+
+      async function init() {
+        await loadTenants();
+        setupSBUCheckboxes();
+        document.getElementById("executionDate").value = new Date()
+          .toISOString()
+          .split("T")[0];
+      }
+      init();
+    </script>
+  </body>
+</html>

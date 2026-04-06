@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OMLOGISTIK - Surat Jalan</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Times New Roman", Times, serif;
+        background: #e2e8f0;
+        padding: 1rem;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+      }
+
+      /* Ukuran setengah F4 (215mm x 165mm) */
+      .surat-container {
+        max-width: 215mm;
+        width: 100%;
+        margin: 0 auto;
+        background: white;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        border-radius: 4px;
+      }
+
+      .surat-jalan {
+        background: white;
+        padding: 0.75rem 1rem;
+        position: relative;
+        min-height: 165mm;
+      }
+
+      /* Header */
+      .header-surat {
+        text-align: center;
+        margin-bottom: 0.75rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #1e293b;
+      }
+
+      .logo-placeholder {
+        width: 50px;
+        height: 50px;
+        background: #f1f5f9;
+        border: 1px dashed #cbd5e1;
+        border-radius: 6px;
+        margin: 0 auto 0.25rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.6rem;
+        color: #64748b;
+      }
+
+      .perusahaan-nama {
+        font-size: 0.9rem;
+        font-weight: bold;
+        text-transform: uppercase;
+      }
+
+      .perusahaan-alamat {
+        font-size: 0.6rem;
+        color: #475569;
+      }
+
+      .judul-surat {
+        text-align: center;
+        font-size: 0.85rem;
+        font-weight: bold;
+        text-transform: uppercase;
+        margin: 0.5rem 0;
+        letter-spacing: 1px;
+      }
+
+      /* Info surat */
+      .info-surat {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.75rem;
+        font-size: 0.65rem;
+        border: 1px solid #e2e8f0;
+        padding: 0.3rem 0.5rem;
+      }
+
+      /* Tabel */
+      .tabel-data {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 0.75rem;
+        font-size: 0.65rem;
+      }
+
+      .tabel-data td,
+      .tabel-data th {
+        border: 1px solid #cbd5e1;
+        padding: 0.3rem;
+        vertical-align: top;
+      }
+
+      .tabel-data th {
+        background: #f8fafc;
+        font-weight: 600;
+        width: 30%;
+      }
+
+      .tabel-muatan {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 0.75rem;
+        font-size: 0.6rem;
+      }
+
+      .tabel-muatan th,
+      .tabel-muatan td {
+        border: 1px solid #cbd5e1;
+        padding: 0.25rem;
+        text-align: left;
+      }
+
+      .tabel-muatan th {
+        background: #f1f5f9;
+        font-weight: 600;
+      }
+
+      /* Footer */
+      .footer-surat {
+        margin-top: 1rem;
+        display: flex;
+        justify-content: space-between;
+        text-align: center;
+        font-size: 0.6rem;
+      }
+
+      .ttd {
+        width: 40%;
+      }
+
+      .ttd-line {
+        margin-top: 1rem;
+        padding-top: 0.25rem;
+        border-top: 1px solid #000;
+      }
+
+      /* Tombol cetak */
+      .print-button {
+        position: fixed;
+        bottom: 1rem;
+        right: 1rem;
+        background: #3b82f6;
+        color: white;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 40px;
+        font-size: 0.8rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        z-index: 1000;
+        font-family: system-ui;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      }
+
+      .print-button:hover {
+        background: #2563eb;
+      }
+
+      /* Loading & Error */
+      .loading {
+        text-align: center;
+        padding: 1rem;
+        font-family: system-ui;
+        font-size: 0.8rem;
+      }
+
+      .error {
+        text-align: center;
+        padding: 1rem;
+        color: #ef4444;
+        font-family: system-ui;
+        font-size: 0.8rem;
+      }
+
+      /* Stamp */
+      .stamp {
+        margin-top: 0.5rem;
+        text-align: right;
+        font-size: 0.55rem;
+        color: #475569;
+        border-top: 1px dashed #cbd5e1;
+        padding-top: 0.25rem;
+      }
+
+      /* Print styling */
+      @media print {
+        @page {
+          size: 215mm 165mm;
+          margin: 5mm;
+        }
+
+        body {
+          background: white;
+          padding: 0;
+          margin: 0;
+        }
+
+        .print-button {
+          display: none;
+        }
+
+        .surat-container {
+          box-shadow: none;
+          margin: 0;
+          padding: 0;
+          max-width: 100%;
+        }
+
+        .surat-jalan {
+          padding: 0.5rem;
+        }
+
+        .ttd-line {
+          border-top: 1px solid #000;
+        }
+      }
+
+      /* Responsive */
+      @media (max-width: 230mm) {
+        .surat-container {
+          margin: 0.5rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="print-button" onclick="window.print()">
+      🖨️ Cetak / Simpan PDF
+    </div>
+
+    <div class="surat-container" id="suratContainer">
+      <div class="surat-jalan" id="suratJalan">
+        <div class="loading">Memuat data surat jalan...</div>
+      </div>
+    </div>
+
+    <script>
+      const SB_URL = "https://htlhgwgptgtdbehhdlfe.supabase.co";
+      const SB_KEY =
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh0bGhnd2dwdGd0ZGJlaGhkbGZlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUxMzM0MjQsImV4cCI6MjA5MDcwOTQyNH0.IOfhN_OXpzawsNPpFjM4Xa392rpXRjkLnSOp8eLqcFU";
+      const sb = window.supabase.createClient(SB_URL, SB_KEY);
+
+      // Ambil JO ID dari URL
+      const urlParams = new URLSearchParams(window.location.search);
+      const joId = urlParams.get("joId");
+
+      if (!joId) {
+        document.getElementById("suratJalan").innerHTML =
+          '<div class="error">❌ Tidak ada Job Order yang dipilih</div>';
+      } else {
+        loadSuratJalan(joId);
+      }
+
+      async function loadSuratJalan(joId) {
+        try {
+          // 1. Ambil data Job Order
+          const { data: jo, error: joError } = await sb
+            .from("job_orders")
+            .select("*")
+            .eq("id", joId)
+            .single();
+
+          if (joError) throw new Error(`Gagal ambil JO: ${joError.message}`);
+          if (!jo) throw new Error("JO tidak ditemukan");
+
+          // 2. Ambil data Work Order Item
+          const { data: woItem, error: woItemError } = await sb
+            .from("work_order_items")
+            .select("*")
+            .eq("id", jo.work_order_item_id)
+            .single();
+
+          if (woItemError)
+            throw new Error(`Gagal ambil WO Item: ${woItemError.message}`);
+
+          // 3. Ambil data Work Order
+          const { data: wo, error: woError } = await sb
+            .from("work_orders")
+            .select("*, profil_perusahaan!inner(*)")
+            .eq("id", woItem.work_order_id)
+            .single();
+
+          if (woError) throw new Error(`Gagal ambil WO: ${woError.message}`);
+
+          // 4. Ambil data Armada (jika ada)
+          let armada = {};
+          if (jo.armada_id) {
+            const { data: armadaData } = await sb
+              .from("data_armada")
+              .select("*")
+              .eq("id", jo.armada_id)
+              .single();
+            armada = armadaData || {};
+          }
+
+          // 5. Ambil data Driver (jika ada)
+          let driver = {};
+          if (jo.driver_id) {
+            const { data: driverData } = await sb
+              .from("data_driver")
+              .select("*")
+              .eq("id", jo.driver_id)
+              .single();
+            driver = driverData || {};
+          }
+
+          // 6. Data Tenant
+          const tenant = wo.profil_perusahaan;
+
+          // 7. Render Surat Jalan
+          renderSuratJalan(jo, woItem, wo, armada, driver, tenant);
+        } catch (error) {
+          console.error(error);
+          document.getElementById("suratJalan").innerHTML =
+            `<div class="error">❌ Error: ${error.message}</div>`;
+        }
+      }
+
+      function renderSuratJalan(jo, woItem, wo, armada, driver, tenant) {
+        // Generate nomor surat
+        const nomorSurat = `SJ/${wo.id.slice(0, 6)}/${jo.sequence_no || jo.id.slice(0, 4)}/${new Date().getFullYear()}`;
+        const tanggal = new Date().toLocaleDateString("id-ID", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        });
+
+        // Jenis Barang: ambil dari database, jika kosong pakai "General Cargo"
+        const jenisBarang = woItem.jenis_barang || "General Cargo";
+
+        // Satuan: bisa default "Unit" atau dari database nanti
+        const satuan = woItem.satuan || "Unit";
+
+        const html = `
+                <div class="header-surat">
+                    <div class="logo-placeholder">
+                        [LOGO]
+                    </div>
+                    <div class="perusahaan-nama">${tenant?.nama || "OMLOGISTIK"}</div>
+                    <div class="perusahaan-alamat">${tenant?.alamat || "Jl. Logistik No.1, Jakarta"}</div>
+                    <div class="perusahaan-alamat">Telp: (021) 1234567 | Email: cs@omlogistik.com</div>
+                </div>
+
+                <div class="judul-surat">SURAT JALAN / DELIVERY ORDER</div>
+
+                <div class="info-surat">
+                    <div>No. Surat Jalan: <strong>${nomorSurat}</strong></div>
+                    <div>Tanggal: ${tanggal}</div>
+                </div>
+
+                <table class="tabel-data">
+                    <tr>
+                        <th>Pengirim (Shipper)</th>
+                        <td>${wo.customer_name || "-"}<br>${wo.customer_address || "-"}</td>
+                    </tr>
+                    <tr>
+                        <th>Penerima (Consignee)</th>
+                        <td>${woItem?.destination || "-"}<br>${wo.destination_address || "-"}</td>
+                    </tr>
+                    <tr>
+                        <th>Alamat Tujuan</th>
+                        <td>${woItem?.destination || "-"}</td>
+                    </tr>
+                </table>
+
+                <table class="tabel-muatan">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Jenis Barang</th>
+                            <th>Jumlah</th>
+                            <th>Satuan</th>
+                            <th>Keterangan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td><strong>${jenisBarang}</strong></td>
+                            <td>${woItem?.qty || 1}</td>
+                            <td>${satuan}</td>
+                            <td>${jo.notes || "-"}</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <table class="tabel-data">
+                    <tr>
+                        <th>No. Polisi Kendaraan</th>
+                        <td>${armada?.nomor_polisi || "-"}</td>
+                    </tr>
+                    <tr>
+                        <th>Jenis Kendaraan</th>
+                        <td>${armada?.jenis_truk || "-"}</td>
+                    </tr>
+                    <tr>
+                        <th>Nama Driver</th>
+                        <td>${driver?.nama_driver || "-"}</td>
+                    </tr>
+                    <tr>
+                        <th>No. Telepon Driver</th>
+                        <td>${driver?.no_telepon || "-"}</td>
+                    </tr>
+                    ${jo.notes ? `<tr><th>Referensi / Catatan</th><td>${jo.notes}</td></tr>` : ""}
+                </table>
+
+                <div class="footer-surat">
+                    <div class="ttd">
+                        <div>Dikeluarkan oleh,</div>
+                        <div class="ttd-line">( ${tenant?.nama || "OMLOGISTIK"} )</div>
+                        <div>Tanggal: ${tanggal}</div>
+                    </div>
+                    <div class="ttd">
+                        <div>Penerima,</div>
+                        <div class="ttd-line">( _________________ )</div>
+                        <div>Nama jelas & stempel</div>
+                    </div>
+                </div>
+
+                <div class="stamp">
+                    ${tenant?.nama || "OMLOGISTIK"} - Surat Jalan ini dicetak secara digital dan sah tanpa tanda tangan basah.
+                </div>
+            `;
+
+        document.getElementById("suratJalan").innerHTML = html;
+      }
+    </script>
+  </body>
+</html>

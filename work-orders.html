@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>OMLOGISTIK - Monitoring & Approval</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        background: #f5f7fb;
+        padding: 1rem;
+      }
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+      }
+      .header {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        color: white;
+        padding: 1rem;
+        border-radius: 16px;
+        margin-bottom: 1.5rem;
+      }
+      .header h1 {
+        font-size: 1.25rem;
+      }
+      .nav-links {
+        display: flex;
+        gap: 1rem;
+        margin-top: 0.5rem;
+        flex-wrap: wrap;
+      }
+      .nav-links a {
+        color: white;
+        text-decoration: none;
+        padding: 0.25rem 0.75rem;
+        border-radius: 8px;
+        background: #334155;
+      }
+      .nav-links a.active {
+        background: #3b82f6;
+      }
+      .filter-bar {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .filter-bar select,
+      .filter-bar input {
+        padding: 0.5rem;
+        border-radius: 10px;
+        border: 1px solid #cbd5e1;
+      }
+      .wo-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+        gap: 1rem;
+      }
+      .wo-card {
+        background: white;
+        border-radius: 16px;
+        padding: 1rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        border-left: 4px solid #3b82f6;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .wo-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      }
+      .wo-card.rejected {
+        border-left-color: #ef4444;
+        background: #fef2f2;
+      }
+      .wo-card.approved {
+        border-left-color: #22c55e;
+        background: #f0fdf4;
+      }
+      .badge {
+        display: inline-block;
+        padding: 0.2rem 0.5rem;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 600;
+      }
+      .badge-draft {
+        background: #fef3c7;
+        color: #92400e;
+      }
+      .badge-approved {
+        background: #dcfce7;
+        color: #166534;
+      }
+      .badge-rejected {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+      .badge-assigned {
+        background: #dbeafe;
+        color: #1e40af;
+      }
+      .badge-inactive {
+        background: #e2e8f0;
+        color: #64748b;
+      }
+      .btn-sm {
+        padding: 0.25rem 0.75rem;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        font-size: 0.8rem;
+      }
+      .btn-approve {
+        background: #22c55e;
+        color: white;
+      }
+      .btn-reject {
+        background: #ef4444;
+        color: white;
+      }
+      .btn-primary {
+        background: #3b82f6;
+        color: white;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        justify-content: center;
+        align-items: center;
+      }
+      .modal-content {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        max-width: 550px;
+        width: 90%;
+        max-height: 80vh;
+        overflow-y: auto;
+      }
+      .form-group {
+        margin-bottom: 0.75rem;
+      }
+      .form-group label {
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: #475569;
+        display: block;
+        margin-bottom: 0.25rem;
+      }
+      .form-group textarea,
+      .form-group select {
+        width: 100%;
+        padding: 0.5rem;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+      }
+      .empty-state {
+        text-align: center;
+        color: #94a3b8;
+        padding: 2rem;
+      }
+      .jo-list {
+        margin-top: 0.75rem;
+        padding-top: 0.5rem;
+        border-top: 1px solid #e2e8f0;
+      }
+      .jo-item {
+        font-size: 0.75rem;
+        padding: 0.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #f1f5f9;
+      }
+      .jo-item.inactive {
+        background: #f8fafc;
+        color: #94a3b8;
+        opacity: 0.6;
+      }
+      .button-group {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 1rem;
+        justify-content: flex-end;
+      }
+      @media (max-width: 768px) {
+        .wo-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>📋 OMLOGISTIK - Monitoring & Approval</h1>
+        <div class="nav-links">
+          <a href="index.html">➕ Work Order</a>
+          <a href="work-orders.html" class="active">📋 Monitoring</a>
+          <a href="sbu-trucking.html">🚛 SBU Trucking</a>
+        </div>
+        <div class="filter-bar" style="margin-top: 1rem">
+          <select id="tenantSelect">
+            <option value="">Pilih Tenant...</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="woGrid" class="wo-grid">
+        <div class="empty-state">Pilih tenant terlebih dahulu</div>
+      </div>
+    </div>
+
+    <!-- Modal Detail Work Order -->
+    <div id="detailModal" class="modal">
+      <div class="modal-content">
+        <h3 id="detailTitle">Detail Work Order</h3>
+        <div id="detailContent"></div>
+        <div
+          id="approvalSection"
+          style="
+            margin-top: 1rem;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 1rem;
+          "
+        ></div>
+      </div>
+    </div>
+
+    <script>
+      const SB_URL = "https://htlhgwgptgtdbehhdlfe.supabase.co";
+      const SB_KEY =
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh0bGhnd2dwdGd0ZGJlaGhkbGZlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUxMzM0MjQsImV4cCI6MjA5MDcwOTQyNH0.IOfhN_OXpzawsNPpFjM4Xa392rpXRjkLnSOp8eLqcFU";
+      const sb = window.supabase.createClient(SB_URL, SB_KEY);
+
+      let currentTenantId = null;
+      let currentWO = null;
+      let currentJOList = [];
+
+      async function loadTenants() {
+        const { data } = await sb.from("profil_perusahaan").select("id, nama");
+        const select = document.getElementById("tenantSelect");
+        if (data && data.length > 0) {
+          select.innerHTML =
+            '<option value="">Pilih Tenant...</option>' +
+            data
+              .map((t) => `<option value="${t.id}">${t.nama}</option>`)
+              .join("");
+        } else {
+          select.innerHTML = '<option value="">Tidak ada tenant</option>';
+        }
+      }
+
+      async function loadWorkOrders() {
+        if (!currentTenantId) return;
+
+        const { data } = await sb
+          .from("work_orders")
+          .select("*, work_order_items(*)")
+          .eq("perusahaan_id", currentTenantId)
+          .order("created_at", { ascending: false });
+
+        const container = document.getElementById("woGrid");
+        if (!data || data.length === 0) {
+          container.innerHTML =
+            '<div class="empty-state">Belum ada work order</div>';
+          return;
+        }
+
+        container.innerHTML = data
+          .map((wo) => {
+            const totalJO = wo.work_order_items.reduce(
+              (sum, i) => sum + (i.qty || 0),
+              0,
+            );
+            let cardClass = "";
+            let statusText = wo.status || "draft";
+            if (wo.status === "rejected") cardClass = "rejected";
+            else if (wo.status === "approved") cardClass = "approved";
+
+            return `
+                    <div class="wo-card ${cardClass}" onclick="showWODetail('${wo.id}')">
+                        <strong>WO-${wo.id.slice(0, 8)}</strong> | ${wo.customer_name || "-"}<br>
+                        📅 ${wo.execution_date || "-"} | SBU: ${wo.selected_sbus?.join(", ") || "-"}<br>
+                        Status: <span class="badge badge-${wo.status || "draft"}">${statusText}</span><br>
+                        <small>Total JO: ${totalJO}</small>
+                        ${wo.reject_reason ? `<br><small style="color:#ef4444;">❌ Alasan: ${wo.reject_reason}</small>` : ""}
+                    </div>
+                `;
+          })
+          .join("");
+      }
+
+      async function showWODetail(woId) {
+        const { data: wo } = await sb
+          .from("work_orders")
+          .select("*, work_order_items(*)")
+          .eq("id", woId)
+          .single();
+
+        if (!wo) return;
+        currentWO = wo;
+
+        // Load JO untuk WO ini
+        const itemIds = wo.work_order_items.map((i) => i.id);
+        const { data: jos } = await sb
+          .from("job_orders")
+          .select("*, work_order_items(origin, destination)")
+          .in("work_order_item_id", itemIds);
+        currentJOList = jos || [];
+
+        const assignedCount = currentJOList.filter(
+          (j) => j.status !== "draft",
+        ).length;
+        const totalCount = currentJOList.length;
+        const isApproved = wo.status === "approved";
+
+        let joHtml = '<div class="jo-list"><strong>Job Orders:</strong>';
+        if (currentJOList.length === 0) {
+          joHtml += '<p style="padding: 0.5rem;">Tidak ada JO</p>';
+        } else {
+          currentJOList.forEach((jo) => {
+            const isActive = isApproved ? jo.status !== "draft" : true;
+            const inactiveClass = !isActive && isApproved ? "inactive" : "";
+            const statusText = jo.status || "draft";
+            joHtml += `
+                        <div class="jo-item ${inactiveClass}">
+                            <span>JO-${jo.sequence_no || jo.id.slice(0, 6)}</span>
+                            <span>📍 ${jo.work_order_items?.origin || "-"} → ${jo.work_order_items?.destination || "-"}</span>
+                            <span class="badge badge-${statusText}">${statusText}</span>
+                        </div>
+                    `;
+          });
+        }
+        joHtml += "</div>";
+
+        // Build approval section based on status
+        let approvalHtml = "";
+        if (wo.status === "draft") {
+          approvalHtml = `
+                    <div class="form-group" id="rejectReasonGroup" style="display: none;">
+                        <label>Alasan Reject *</label>
+                        <textarea id="rejectReason" rows="2" placeholder="Wajib diisi jika reject..."></textarea>
+                    </div>
+                    <div class="button-group" id="actionButtons">
+                        <button id="approveBtn" class="btn-sm btn-approve" onclick="approveWorkOrder()">✅ Approve Partial JO</button>
+                        <button id="rejectBtn" class="btn-sm btn-reject" onclick="showRejectReason()">❌ Reject WO</button>
+                        <button class="btn-sm" style="background:#e2e8f0;" onclick="closeDetailModal()">Tutup</button>
+                    </div>
+                    <div class="button-group" id="confirmRejectGroup" style="display: none;">
+                        <button class="btn-sm btn-reject" onclick="rejectWorkOrder()">Kirim Reject</button>
+                        <button class="btn-sm" style="background:#e2e8f0;" onclick="hideRejectReason()">Batal</button>
+                    </div>
+                `;
+        } else if (wo.status === "approved") {
+          approvalHtml = `
+                    <div style="margin-top: 1rem; padding: 0.75rem; background: #dcfce7; border-radius: 10px; color: #166534; text-align: center;">
+                        ✅ Work Order telah DISETUJUI.<br>
+                        JO yang sudah assigned dapat dikirim link driver ke SBU.
+                    </div>
+                    <div class="button-group" style="margin-top: 1rem;">
+                        <button class="btn-sm" style="background:#e2e8f0;" onclick="closeDetailModal()">Tutup</button>
+                    </div>
+                `;
+        } else if (wo.status === "rejected") {
+          approvalHtml = `
+                    <div style="margin-top: 1rem; padding: 0.75rem; background: #fee2e2; border-radius: 10px; color: #991b1b; text-align: center;">
+                        ❌ Work Order DITOLAK.<br>
+                        Alasan: ${wo.reject_reason || "-"}
+                    </div>
+                    <div class="button-group" style="margin-top: 1rem;">
+                        <button class="btn-sm" style="background:#e2e8f0;" onclick="closeDetailModal()">Tutup</button>
+                    </div>
+                `;
+        }
+
+        document.getElementById("detailTitle").innerHTML =
+          `📋 WO-${wo.id.slice(0, 8)} - ${wo.customer_name}`;
+        document.getElementById("detailContent").innerHTML = `
+                <p><strong>Customer:</strong> ${wo.customer_name || "-"}</p>
+                <p><strong>Tanggal Eksekusi:</strong> ${wo.execution_date || "-"}</p>
+                <p><strong>SBU:</strong> ${wo.selected_sbus?.join(", ") || "-"}</p>
+                <p><strong>Catatan:</strong> ${wo.notes || "-"}</p>
+                <p><strong>Status:</strong> <span class="badge badge-${wo.status || "draft"}">${wo.status || "draft"}</span></p>
+                <p><strong>Progress JO:</strong> ${assignedCount} dari ${totalCount} JO terassign</p>
+                ${joHtml}
+            `;
+        document.getElementById("approvalSection").innerHTML = approvalHtml;
+        document.getElementById("detailModal").style.display = "flex";
+      }
+
+      function showRejectReason() {
+        const reasonGroup = document.getElementById("rejectReasonGroup");
+        const actionButtons = document.getElementById("actionButtons");
+        const confirmGroup = document.getElementById("confirmRejectGroup");
+
+        if (reasonGroup) reasonGroup.style.display = "block";
+        if (actionButtons) actionButtons.style.display = "none";
+        if (confirmGroup) confirmGroup.style.display = "flex";
+      }
+
+      function hideRejectReason() {
+        const reasonGroup = document.getElementById("rejectReasonGroup");
+        const actionButtons = document.getElementById("actionButtons");
+        const confirmGroup = document.getElementById("confirmRejectGroup");
+        const rejectReason = document.getElementById("rejectReason");
+
+        if (reasonGroup) reasonGroup.style.display = "none";
+        if (actionButtons) actionButtons.style.display = "flex";
+        if (confirmGroup) confirmGroup.style.display = "none";
+        if (rejectReason) rejectReason.value = "";
+      }
+
+      async function approveWorkOrder() {
+        const { error } = await sb
+          .from("work_orders")
+          .update({ status: "approved" })
+          .eq("id", currentWO.id);
+
+        if (error) {
+          alert("Gagal approve: " + error.message);
+        } else {
+          alert(
+            "✅ Work Order berhasil di-APPROVE! JO yang sudah assigned akan aktif.",
+          );
+          closeDetailModal();
+          loadWorkOrders();
+        }
+      }
+
+      async function rejectWorkOrder() {
+        const rejectReason = document.getElementById("rejectReason")?.value;
+        if (!rejectReason) {
+          alert("Alasan reject wajib diisi!");
+          return;
+        }
+
+        const { error } = await sb
+          .from("work_orders")
+          .update({
+            status: "rejected",
+            reject_reason: rejectReason,
+            rejected_at: new Date().toISOString(),
+          })
+          .eq("id", currentWO.id);
+
+        if (error) {
+          alert("Gagal reject: " + error.message);
+        } else {
+          alert("❌ Work Order ditolak!");
+          closeDetailModal();
+          loadWorkOrders();
+        }
+      }
+
+      function closeDetailModal() {
+        document.getElementById("detailModal").style.display = "none";
+        hideRejectReason();
+      }
+
+      document
+        .getElementById("tenantSelect")
+        ?.addEventListener("change", async (e) => {
+          currentTenantId = e.target.value;
+          if (currentTenantId) {
+            loadWorkOrders();
+          } else {
+            document.getElementById("woGrid").innerHTML =
+              '<div class="empty-state">Pilih tenant terlebih dahulu</div>';
+          }
+        });
+
+      // Close modal when clicking outside
+      window.onclick = function (event) {
+        if (event.target.classList.contains("modal")) {
+          closeDetailModal();
+        }
+      };
+
+      loadTenants();
+    </script>
+  </body>
+</html>
